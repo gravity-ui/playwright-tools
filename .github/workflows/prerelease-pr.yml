@@ -7,6 +7,9 @@ on:
 jobs:
   prerelease:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Generate token
         id: generate-token
@@ -19,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
       - name: Install dependencies
         run: npm ci
@@ -27,8 +30,6 @@ jobs:
         run: |
           npm version prerelease --preid=beta.${{ github.event.pull_request.head.sha }} --no-git-tag-version
           npm publish --tag beta --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GRAVITY_UI_BOT_NPM_TOKEN }}
       - name: Get package info
         id: package
         uses: codex-team/action-nodejs-package-info@v1
