@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.0.3](https://github.com/gravity-ui/playwright-tools/compare/v2.0.2...v2.0.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* configure trusted publishing ([#69](https://github.com/gravity-ui/playwright-tools/issues/69)) ([82152b9](https://github.com/gravity-ui/playwright-tools/commit/82152b956c7d62b72fb2ceafba3c6e464af160cf))
+
 ## [2.0.2](https://github.com/gravity-ui/playwright-tools/compare/v2.0.1...v2.0.2) (2026-09-09)
 
 
