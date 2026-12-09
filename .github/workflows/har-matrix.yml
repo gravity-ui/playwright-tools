@@ -58,13 +58,14 @@ jobs:
             || { echo 'More than one @playwright/test in the tree'; \
                  find node_modules -path '*/@playwright/test/package.json'; exit 1; }
       - name: Install Browser
-        run: npx playwright install --with-deps chromium
+        # The component-test package also provides a playwright executable.
+        run: node node_modules/playwright/cli.js install --with-deps chromium
       - name: HAR Integration Tests
         # Strict mode turns every `HAR engine degraded` warning into an error, so
         # that a job cannot go green on a silently downgraded engine.
         env:
           PLAYWRIGHT_TOOLS_HAR_STRICT: '1'
-        run: npm run test:har
+        run: node node_modules/playwright/cli.js test --config=tests/har/playwright.config.ts
       - name: Upload Report
         if: failure()
         uses: actions/upload-artifact@v4
