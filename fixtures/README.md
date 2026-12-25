@@ -145,6 +145,10 @@ type ExpectScreenshotFixtureBuilderParams = {
      */
     onBeforeScreenshot?: (page: Page, options: ScreenshotOptions) => Promise<void>;
     /**
+     * Runs after each screenshot comparison, before switching themes or removing temporary styles.
+     */
+    onAfterScreenshot?: (page: Page, options: ScreenshotOptions) => Promise<void>;
+    /**
      * Callback for switching theme on page before taking screenshot
      * By default, switches theme using `page.emulateMedia({ colorScheme: theme });`
      * @param theme Theme Theme for which screenshot will be taken

@@ -82,6 +82,8 @@ By default, screenshots are checked as soft assertions so that in addition to th
 
 Multiple theme screenshots are supported: light, dark
 
+Use `onAfterScreenshot` to run checks such as an accessibility scan while `hideBySelector` and `options.style` are still applied. The callback runs once per theme after `toHaveScreenshot` resolves. A soft mismatch still runs the callback. If the assertion throws, the callback is skipped.
+
 Accepts an object with parameters:
 
 ```ts
@@ -139,6 +141,11 @@ type MatchScreenshotOptions = {
      * @defaultValue globalSettings.matchScreenshot.onBeforeScreenshot
      */
     onBeforeScreenshot?: (page: Page, options: ScreenshotOptions) => Promise<void>;
+    /**
+     * Runs after each screenshot comparison, before switching themes or removing temporary styles.
+     * @defaultValue globalSettings.matchScreenshot.onAfterScreenshot
+     */
+    onAfterScreenshot?: (page: Page, options: ScreenshotOptions) => Promise<void>;
     /**
      * Callback for switching theme on the page before taking screenshot
      * By default, switches theme using `page.emulateMedia({ colorScheme: theme });`
@@ -417,6 +424,10 @@ When reassigning settings, sections are merged, settings per section are also me
          * Called before each individual screenshot (including each theme).
          */
         onBeforeScreenshot: undefined as OnBeforeScreenshotCallback | undefined,
+        /**
+         * Runs after each screenshot comparison, before switching themes or removing temporary styles.
+         */
+        onAfterScreenshot: undefined as OnAfterScreenshotCallback | undefined,
         /**
          * Callback for switching theme on page before taking screenshot
          * By default, switches theme using `page.emulateMedia({ colorScheme: theme });`
