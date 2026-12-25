@@ -6,6 +6,7 @@ import {
     defaultIgnoredResponseStatuses,
 } from '../actions/collectPageActivity/constants';
 import type {
+    OnAfterScreenshotCallback,
     OnBeforeScreenshotCallback,
     OnSwitchThemeCallback,
     ScreenshotOptions,
@@ -82,6 +83,10 @@ export const globalSettings = {
          * @param page Page Current page
          */
         onBeforeScreenshot: undefined as OnBeforeScreenshotCallback | undefined,
+        /**
+         * Runs after each screenshot comparison, before switching themes or removing temporary styles.
+         */
+        onAfterScreenshot: undefined as OnAfterScreenshotCallback | undefined,
         /**
          * Callback to switch theme to pages before taking screenshot
          * By default, switches the theme using `page.emulateMedia({ colorScheme: theme });`

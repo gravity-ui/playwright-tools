@@ -32,6 +32,8 @@ export type ScreenshotOptions = Omit<PageScreenshotOptions, 'type' | 'quality' |
 
 export type OnBeforeScreenshotCallback = (page: Page, options: ScreenshotOptions) => Promise<void>;
 
+export type OnAfterScreenshotCallback = OnBeforeScreenshotCallback;
+
 export type MatchScreenshotOptions = {
     /**
      * The element or page to be screenshotted
@@ -85,6 +87,11 @@ export type MatchScreenshotOptions = {
      */
     onBeforeScreenshot?: OnBeforeScreenshotCallback;
     /**
+     * Runs after each screenshot comparison, before switching themes or removing temporary styles.
+     * @defaultValue globalSettings.matchScreenshot.onAfterScreenshot
+     */
+    onAfterScreenshot?: OnAfterScreenshotCallback;
+    /**
      * Callback to switch theme to pages before taking screenshot
      * By default, switches the theme using `page.emulateMedia({ colorScheme: theme });`
      * @param theme Theme The theme for which the screenshot will be taken
@@ -115,6 +122,7 @@ export async function matchScreenshot(
         shouldPrependSlugToName = globalSettings.matchScreenshot.shouldPrependSlugToName,
         themes = globalSettings.matchScreenshot.themes,
         onBeforeScreenshot = globalSettings.matchScreenshot.onBeforeScreenshot,
+        onAfterScreenshot = globalSettings.matchScreenshot.onAfterScreenshot,
         onSwitchTheme = globalSettings.matchScreenshot.onSwitchTheme,
     }: MatchScreenshotOptions = {},
 ) {
@@ -158,41 +166,31 @@ export async function matchScreenshot(
         await page.mouse.move(x, y);
     }
 
-    const slug = shouldPrependSlugToName ? getTestSlug(page) : undefined;
-
-    if (themes && themes.length) {
-        for (const theme of themes) {
-            await onSwitchTheme?.(theme, page);
-
-            const resolvedName = name ? `${name}-${theme}` : undefined;
-
-            await doMatchScreenshot({
-                page,
-                locator,
-                name: resolvedName,
-                slug,
-                options: combinedOptions,
-                soft,
-                onBeforeScreenshot,
-                pause,
-            });
-        }
-    } else {
-        await doMatchScreenshot({
+    try {
+        const params = {
             page,
             locator,
-            name,
-            slug,
+            slug: shouldPrependSlugToName ? getTestSlug(page) : undefined,
             options: combinedOptions,
             soft,
             onBeforeScreenshot,
+            onAfterScreenshot,
             pause,
-        });
-    }
+        };
 
-    for (const styleElement of styleElements) {
-        await styleElement.evaluate((element: Element) => element.remove());
-        await styleElement.dispose();
+        if (themes?.length) {
+            for (const theme of themes) {
+                await onSwitchTheme?.(theme, page);
+                await doMatchScreenshot({ ...params, name: name ? `${name}-${theme}` : undefined });
+            }
+        } else {
+            await doMatchScreenshot({ ...params, name });
+        }
+    } finally {
+        for (const styleElement of styleElements) {
+            await styleElement.evaluate((element: Element) => element.remove());
+            await styleElement.dispose();
+        }
     }
 }
 
@@ -204,11 +202,12 @@ async function doMatchScreenshot(params: {
     options: ScreenshotOptions;
     soft: boolean;
     onBeforeScreenshot?: OnBeforeScreenshotCallback;
+    onAfterScreenshot?: OnAfterScreenshotCallback;
     pause: number;
 }): Promise<void> {
-    const { page, locator, name, slug, options, soft, onBeforeScreenshot, pause } = params;
+    const { page, locator, name, slug, options, soft, pause } = params;
 
-    await onBeforeScreenshot?.(page, options);
+    await params.onBeforeScreenshot?.(page, options);
     await page.waitForTimeout(pause);
 
     const resolvedName = resolveScreenshotName({ name, slug });
@@ -219,6 +218,8 @@ async function doMatchScreenshot(params: {
     } else {
         await resolvedExpect(locator).toHaveScreenshot(options);
     }
+
+    await params.onAfterScreenshot?.(page, options);
 }
 
 function resolveScreenshotName(params: { name?: string; slug?: string }) {

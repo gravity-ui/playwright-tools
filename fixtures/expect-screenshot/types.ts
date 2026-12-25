@@ -15,6 +15,7 @@ export type ExpectScreenshotFixtureBuilderParams = Pick<
     | 'shouldPrependSlugToName'
     | 'themes'
     | 'onBeforeScreenshot'
+    | 'onAfterScreenshot'
     | 'onSwitchTheme'
 > & {
     screenshotOptions?: DefaultScreenshotOptions;
